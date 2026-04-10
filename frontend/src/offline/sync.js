@@ -2,41 +2,36 @@ import api from '../services/api.js';
 import { getUnsyncedRecords, markSynced } from './db.js';
 
 /**
- * syncToServer — called when the browser comes back online
- * Iterates over all unsynced local records and POST to /sync
- * Marks records as synced on success
- *
- * @returns {{ synced: number, failed: number }}
+ * syncToServer — Multi-record sync
+ * Fetches all unsynced records from IndexedDB and pushes them to the backend.
  */
 export const syncToServer = async () => {
-  const records = await getUnsyncedRecords();
+  const unsynced = await getUnsyncedRecords();
+  
+  if (!unsynced || unsynced.length === 0) {
+    return { synced: 0 };
+  }
 
-  let synced = 0;
-  let failed = 0;
+  let successCount = 0;
+  let failCount = 0;
 
-  for (const record of records) {
+  for (const record of unsynced) {
     try {
-      const payload = {
-        age:          record.age,
-        height:       record.height,
-        weight:       record.weight,
-        symptoms:     record.symptoms,
-        consentGiven: record.consentGiven,
-        lastUpdated:  record.lastUpdated,
-      };
-
-      const response = await api.post('/sync', payload);
-
+      // Stripping local IndexedDB internal fields before sending to server
+      const { id, _syncedAt, ...data } = record;
+      
+      const response = await api.post('/sync', data);
+      
       if (response.data.success) {
-        await markSynced(record.userId);
-        synced++;
+        // Mark this specific UNIQUE RECORD as synced by its auto-increment ID
+        await markSynced(record.id);
+        successCount++;
       }
-    } catch (err) {
-      console.warn(`[Sync] Failed for userId ${record.userId}:`, err.message);
-      failed++;
+    } catch (error) {
+      console.error(`❌ Sync failed for record ${record.id}:`, error.message);
+      failCount++;
     }
   }
 
-  console.log(`[Sync] Complete — synced: ${synced}, failed: ${failed}`);
-  return { synced, failed };
+  return { synced: successCount, failed: failCount };
 };
