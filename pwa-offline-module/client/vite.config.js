@@ -4,9 +4,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   server: {
-    port: 5173,
+    port: 5174,
     proxy: {
-      '/api': 'http://localhost:5005',
+      '/api': 'http://localhost:5006',
     },
   },
   plugins: [
