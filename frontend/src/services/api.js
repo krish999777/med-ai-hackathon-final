@@ -7,8 +7,20 @@ import useAuthStore from '../store/authStore.js';
  * - JWT Authorization header injection
  * - 401 auto-logout
  */
+/**
+ * Gets the actual API base URL, resolving 'localhost' to the current hostname
+ * if accessed via a network IP.
+ */
+const getBaseURL = () => {
+  const envUrl = import.meta.env.VITE_API_URL || '/api';
+  if (envUrl.includes('localhost') && window.location.hostname !== 'localhost') {
+    return envUrl.replace('localhost', window.location.hostname);
+  }
+  return envUrl;
+};
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: getBaseURL(),
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
 });

@@ -5,8 +5,9 @@ import Sidebar from '../components/Sidebar.jsx';
 import Navbar from '../components/Navbar.jsx';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
 import useAuthStore from '../store/authStore.js';
-import { getHospitals } from '../services/hospitalService.js';
+import { getHospitals, joinHospital } from '../services/hospitalService.js';
 import { Link } from 'react-router-dom';
+import api from '../services/api.js';
 import '../styles/dashboard.css';
 
 // ── Fix default Leaflet marker icon (Vite/Webpack asset issue) ──
@@ -57,6 +58,8 @@ const Hospitals = () => {
   const [userLocation, setUserLocation] = useState(null);
   const [geocoding, setGeocoding]       = useState(false);
   const { user } = useAuthStore();
+  const [currentHospitalId, setCurrentHospitalId] = useState(null);
+  const [joiningId, setJoiningId] = useState(null);
   const cardRefs                        = useRef({});
 
   // Request user's geolocation for a personalised map centre
@@ -87,6 +90,38 @@ const Hospitals = () => {
   };
 
   useEffect(() => { fetchHospitals(); }, [search, speciality, page]);
+
+  // Fetch doctor's current hospital if applicable
+  useEffect(() => {
+    if (user?.role === 'doctor') {
+      api.get('/doctor/profile')
+        .then(res => {
+          const hosp = res.data.data?.hospitalId;
+          if (hosp) {
+            setCurrentHospitalId(hosp._id);
+            // Automatically select and focus the map on the doctor's hospital
+            setSelectedId(hosp._id);
+            if (hosp.coordinates?.lat) {
+              setFlyTarget([hosp.coordinates.lat, hosp.coordinates.lng]);
+            }
+          }
+        })
+        .catch(console.error);
+    }
+  }, [user]);
+
+  const handleJoinHospital = async (hospitalId) => {
+    setJoiningId(hospitalId);
+    try {
+      await joinHospital(hospitalId);
+      setCurrentHospitalId(hospitalId);
+      alert('Success! You are now associated with this hospital.');
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to join hospital.');
+    } finally {
+      setJoiningId(null);
+    }
+  };
 
   /**
    * Geocode a hospital address via Nominatim (free, no key)
@@ -348,6 +383,25 @@ const Hospitals = () => {
                           </a>
                         )}
                       </div>
+
+                      {/* Join Hospital Button for Doctors */}
+                      {user?.role === 'doctor' && (
+                        <div style={{ marginTop: '0.875rem' }}>
+                          {currentHospitalId === h._id ? (
+                            <div className="badge badge-success" style={{ width: '100%', textAlign: 'center', padding: '0.4rem' }}>
+                              ✅ Currently Joined
+                            </div>
+                          ) : (
+                            <button
+                              className="btn btn-primary btn-sm full-width"
+                              onClick={(e) => { e.stopPropagation(); handleJoinHospital(h._id); }}
+                              disabled={joiningId === h._id}
+                            >
+                              {joiningId === h._id ? 'Joining…' : '🏥 Join Hospital'}
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   );
                 })

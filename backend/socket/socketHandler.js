@@ -55,8 +55,11 @@ export const socketHandler = (io) => {
         // Confirm back to sender
         socket.emit('messageSent', { _id: message._id, createdAt: message.createdAt });
       } catch (error) {
-        socket.emit('error', { message: 'Failed to send message' });
-        console.error('Socket sendMessage error:', error.message);
+        socket.emit('error', { 
+          message: 'Failed to save message to database', 
+          details: error.message 
+        });
+        console.error('❌ Socket DB Error:', error.message);
       }
     });
 

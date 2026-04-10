@@ -25,14 +25,20 @@ export const getPatientData = async (req, res, next) => {
 export const updatePatientData = async (req, res, next) => {
   try {
     // Phase 2 fields — stubs for now
-    const { age, height, weight, symptoms, consentGiven, riskScore, predictedDisease, confidence } = req.body;
-
+    const { 
+      age, height, weight, symptoms, consentGiven, 
+      riskScore, predictedDisease, confidence,
+      symptomDuration, additionalNotes 
+    } = req.body;
+ 
     const updateFields = {};
     if (age !== undefined) updateFields.age = age;
     if (height !== undefined) updateFields.height = height;
     if (weight !== undefined) updateFields.weight = weight;
     if (symptoms !== undefined) updateFields.symptoms = symptoms;
     if (consentGiven !== undefined) updateFields.consentGiven = consentGiven;
+    if (symptomDuration !== undefined) updateFields.symptomDuration = symptomDuration;
+    if (additionalNotes !== undefined) updateFields.additionalNotes = additionalNotes;
  
     // ML prediction outputs
     if (riskScore !== undefined) updateFields.riskScore = riskScore;

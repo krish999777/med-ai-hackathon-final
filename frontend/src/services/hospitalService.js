@@ -24,3 +24,9 @@ export const getDoctors = async ({ specialization, hospitalId } = {}) => {
   const response = await api.get('/hospitals/doctors/list', { params });
   return response.data.data;
 };
+
+/** Allow a doctor to join a hospital */
+export const joinHospital = async (hospitalId) => {
+  const response = await api.post('/doctor/hospital', { hospitalId });
+  return response.data;
+};

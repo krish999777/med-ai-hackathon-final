@@ -26,7 +26,7 @@ const httpServer = http.createServer(app);
 // Socket.io setup
 const io = new Server(httpServer, {
   cors: {
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: true, // Allow any origin in development
     methods: ['GET', 'POST'],
     credentials: true,
   },
@@ -40,7 +40,7 @@ socketHandler(io);
 
 // Middleware
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: true, // Allow any origin in development to support Network ID URLs
   credentials: true,
 }));
 app.use(express.json());

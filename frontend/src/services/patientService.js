@@ -13,7 +13,7 @@ export const updatePatientData = async (fields) => {
 };
 
 /** Request ML prediction */
-export const predictDisease = async ({ age, bmi, symptoms }) => {
-  const response = await api.post('/predict', { age, bmi, symptoms });
+export const predictDisease = async (data) => {
+  const response = await api.post('/predict', data);
   return response.data.riskResult;
 };

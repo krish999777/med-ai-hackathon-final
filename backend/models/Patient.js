@@ -13,6 +13,8 @@ const patientSchema = new mongoose.Schema(
     weight: { type: Number, min: 0 }, // kg
     bmi: { type: Number }, // calculated: weight / (height/100)^2
     symptoms: [{ type: String }],
+    symptomDuration: { type: Number, default: 0 }, // in days
+    additionalNotes: { type: String, trim: true },
     history: [
       {
         condition: String,

@@ -25,7 +25,16 @@ const ChatWindow = ({ receiver }) => {
 
     // Initialize socket once
     if (!socket) {
-      socket = io(import.meta.env.VITE_API_URL || 'http://localhost:5000', {
+      // FIX: Strip /api from VITE_API_URL for socket connection
+      // Socket.io should connect to the base server port, not the /api path
+      const baseApiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5005';
+      const cleanUrl = baseApiUrl.replace(/\/api$/, '');
+      
+      const socketUrl = cleanUrl.includes('localhost') && window.location.hostname !== 'localhost'
+        ? cleanUrl.replace('localhost', window.location.hostname)
+        : cleanUrl;
+        
+      socket = io(socketUrl, {
         auth: { token },
       });
       socket.emit('join', { userId: user._id });

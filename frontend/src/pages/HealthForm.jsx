@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar.jsx';
 import Navbar from '../components/Navbar.jsx';
+import LoadingSpinner from '../components/LoadingSpinner.jsx';
 import usePatientStore from '../store/patientStore.js';
-import { updatePatientData } from '../services/patientService.js';
+import { updatePatientData, getPatientData } from '../services/patientService.js';
 import { savePatientRecord } from '../offline/db.js';
 import useAuthStore from '../store/authStore.js';
 import useOnlineStatus from '../hooks/useOnlineStatus.js';
@@ -21,15 +22,37 @@ const HealthForm = () => {
   const { isOnline } = useOnlineStatus();
 
   const [form, setForm] = useState({
-    age:          patientData?.age ?? '',
-    height:       patientData?.height ?? '',
-    weight:       patientData?.weight ?? '',
-    symptoms:     patientData?.symptoms ?? [],
-    consentGiven: patientData?.consentGiven ?? false,
+    age:             '',
+    height:          '',
+    weight:          '',
+    symptoms:        [],
+    symptomDuration: '',
+    additionalNotes: '',
+    consentGiven:    false,
   });
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+
+  // Initial Data Load
+  useEffect(() => {
+    getPatientData()
+      .then((data) => {
+        updateStore(data);
+        setForm({
+          age:             data?.age ?? '',
+          height:          data?.height ?? '',
+          weight:          data?.weight ?? '',
+          symptoms:        data?.symptoms ?? [],
+          symptomDuration: data?.symptomDuration ?? '',
+          additionalNotes: data?.additionalNotes ?? '',
+          consentGiven:    data?.consentGiven ?? false,
+        });
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -65,6 +88,8 @@ const HealthForm = () => {
       height:       form.height ? Number(form.height) : undefined,
       weight:       form.weight ? Number(form.weight) : undefined,
       symptoms:     form.symptoms,
+      symptomDuration: form.symptomDuration ? Number(form.symptomDuration) : 0,
+      additionalNotes: form.additionalNotes,
       consentGiven: form.consentGiven,
       lastUpdated:  new Date().toISOString(),
     };
@@ -85,6 +110,16 @@ const HealthForm = () => {
       setSaving(false);
     }
   };
+
+  if (loading) return (
+    <div className="dashboard-layout">
+      <Sidebar />
+      <div className="dashboard-main">
+        <Navbar title="Health Data" />
+        <main className="dashboard-content"><LoadingSpinner fullscreen text="Syncing your health profile…" /></main>
+      </div>
+    </div>
+  );
 
   return (
     <div className="dashboard-layout">
@@ -166,6 +201,34 @@ const HealthForm = () => {
                     </button>
                   );
                 })}
+              </div>
+            </div>
+
+            {/* Chronicity (New Section) */}
+            <div className="section-card animate-fadeIn delay-3" style={{ marginBottom: '1.5rem' }}>
+              <div className="section-card-header">
+                <span className="section-card-title">⏳ Timeline & Context</span>
+              </div>
+              <div className="grid grid-2 gap-4" style={{ marginBottom: '1rem' }}>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="hf-duration">Duration (how many days?)</label>
+                  <input id="hf-duration" className="form-input" type="number" name="symptomDuration"
+                    min="0" placeholder="0"
+                    value={form.symptomDuration} onChange={handleChange} />
+                </div>
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="hf-notes">Additional Health Notes</label>
+                <textarea 
+                  id="hf-notes" 
+                  className="form-input" 
+                  name="additionalNotes"
+                  rows={3}
+                  placeholder="Anything else we should know? (e.g., family history, specific triggers...)"
+                  value={form.additionalNotes} 
+                  onChange={handleChange}
+                  style={{ resize: 'vertical', minHeight: '80px' }}
+                />
               </div>
             </div>
 

@@ -13,8 +13,8 @@ router.post('/', protect, requireRole('patient'), async (req, res, next) => {
   try {
     console.log('ML URL:', process.env.ML_SERVICE_URL);
 
-    const { age, bmi, symptoms } = req.body;
-
+    const { age, bmi, symptoms, symptomDuration, additionalNotes } = req.body;
+    
     if (!age || !bmi) {
       return res.status(400).json({
         success: false,
@@ -23,12 +23,17 @@ router.post('/', protect, requireRole('patient'), async (req, res, next) => {
     }
 
     const symptomList = symptoms || [];
-    const symptomCount = symptomList.length;
 
     console.log('Sending to ML URL:', `${process.env.ML_SERVICE_URL}/predict`);
     const mlResponse = await axios.post(
       `${process.env.ML_SERVICE_URL}/predict`,
-      { age, bmi, symptoms: symptomList },
+      { 
+        age, 
+        bmi, 
+        symptoms: symptomList,
+        duration: symptomDuration,
+        notes: additionalNotes 
+      },
       { timeout: 5000 }
     );
 

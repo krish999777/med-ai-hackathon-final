@@ -11,7 +11,7 @@ export const getHospitals = async (req, res, next) => {
     const { speciality, search, page = 1, limit = 20 } = req.query;
 
     const query = {};
-    if (speciality) query.specialities = { $in: [new RegExp(speciality, 'i')] };
+    if (speciality) query.specialities = { $regex: speciality, $options: 'i' };
     if (search) query.name = { $regex: search, $options: 'i' };
 
     const hospitals = await Hospital.find(query)

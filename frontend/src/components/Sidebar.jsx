@@ -7,7 +7,6 @@ const patientLinks = [
   { to: '/health-form', icon: '📋', label: 'Health Data' },
   { to: '/predictions', icon: '🔬', label: 'Predictions' },
   { to: '/hospitals', icon: '🏥', label: 'Hospitals' },
-  { to: '/doctors', icon: '👨‍⚕️', label: 'Doctors' },
   { to: '/chat', icon: '💬', label: 'Messages' },
 ];
 
