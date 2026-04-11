@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import useAuthStore from '../store/authStore.js';
 import useOnlineStatus from '../hooks/useOnlineStatus.js';
+import useUIStore from '../store/uiStore.js';
 
 /**
  * Navbar — minimal top bar for dashboard pages
@@ -9,9 +10,17 @@ import useOnlineStatus from '../hooks/useOnlineStatus.js';
 const Navbar = ({ title = 'Dashboard' }) => {
   const { user } = useAuthStore();
   const { isOnline } = useOnlineStatus();
+  const toggleSidebar = useUIStore((state) => state.toggleSidebar);
 
   return (
     <header className="dashboard-topbar">
+      <button 
+        className="mobile-toggle" 
+        onClick={toggleSidebar}
+        aria-label="Toggle Sidebar"
+      >
+        ☰
+      </button>
       <h1 className="topbar-title">{title}</h1>
 
       <div className="topbar-right">

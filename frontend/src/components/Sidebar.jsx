@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import useAuthStore from '../store/authStore.js';
 import { logout } from '../services/authService.js';
+import useUIStore from '../store/uiStore.js';
 
 const patientLinks = [
   { to: '/dashboard', icon: '🏠', label: 'Dashboard' },
@@ -20,11 +21,13 @@ const doctorLinks = [
 const Sidebar = () => {
   const { user } = useAuthStore();
   const navigate = useNavigate();
+  const { isSidebarOpen, closeSidebar } = useUIStore();
 
   const links = user?.role === 'doctor' ? doctorLinks : patientLinks;
 
   const handleLogout = () => {
     logout();
+    closeSidebar();
     navigate('/login');
   };
 
@@ -33,49 +36,60 @@ const Sidebar = () => {
     : '?';
 
   return (
-    <aside className="sidebar">
-      {/* Logo */}
-      <div className="sidebar-logo">
-        <div className="sidebar-logo-icon">🏥</div>
-        <span className="sidebar-logo-text font-display">MedAI</span>
-      </div>
-
-      {/* Navigation */}
-      <nav className="sidebar-nav">
-        <span className="sidebar-section-label">Navigation</span>
-        {links.map((link) => (
-          <NavLink
-            key={link.to}
-            to={link.to}
-            className={({ isActive }) =>
-              `sidebar-link${isActive ? ' active' : ''}`
-            }
-            end={link.to === '/dashboard'}
-          >
-            <span className="sidebar-link-icon">{link.icon}</span>
-            {link.label}
-          </NavLink>
-        ))}
-      </nav>
-
-      {/* User profile */}
-      <div className="sidebar-user">
-        <div className="sidebar-avatar">{initials}</div>
-        <div className="sidebar-user-info">
-          <div className="sidebar-user-name">{user?.name || 'User'}</div>
-          <div className="sidebar-user-role">{user?.role || 'guest'}</div>
+    <>
+      <div 
+        className={`sidebar-overlay${isSidebarOpen ? ' open' : ''}`} 
+        onClick={closeSidebar} 
+      />
+      <aside className={`sidebar${isSidebarOpen ? ' open' : ''}`}>
+        {/* Logo */}
+        <div className="sidebar-logo">
+          <div className="sidebar-logo-icon">🏥</div>
+          <span className="sidebar-logo-text font-display">MedAI</span>
+          <button className="mobile-toggle" onClick={closeSidebar} style={{ marginLeft: 'auto', display: 'block' }}>
+            ✕
+          </button>
         </div>
-        <button
-          className="sidebar-logout"
-          onClick={handleLogout}
-          title="Logout"
-          aria-label="Logout"
-        >
-          ↩
-        </button>
-      </div>
-    </aside>
+
+        {/* Navigation */}
+        <nav className="sidebar-nav">
+          <span className="sidebar-section-label">Navigation</span>
+          {links.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              className={({ isActive }) =>
+                `sidebar-link${isActive ? ' active' : ''}`
+              }
+              end={link.to === '/dashboard'}
+              onClick={closeSidebar}
+            >
+              <span className="sidebar-link-icon">{link.icon}</span>
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        {/* User profile */}
+        <div className="sidebar-user">
+          <div className="sidebar-avatar">{initials}</div>
+          <div className="sidebar-user-info">
+            <div className="sidebar-user-name">{user?.name || 'User'}</div>
+            <div className="sidebar-user-role">{user?.role || 'guest'}</div>
+          </div>
+          <button
+            className="sidebar-logout"
+            onClick={handleLogout}
+            title="Logout"
+            aria-label="Logout"
+          >
+            ↩
+          </button>
+        </div>
+      </aside>
+    </>
   );
 };
 
 export default Sidebar;
+

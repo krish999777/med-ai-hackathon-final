@@ -226,13 +226,10 @@ const Hospitals = () => {
           </div>
 
           {/* Two-column layout: Map | Card List */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '1rem', alignItems: 'start' }}>
+          <div className="hospital-grid-layout">
 
             {/* ── Leaflet Map ── */}
-            <div
-              className="card animate-fadeIn delay-2"
-              style={{ padding: 0, overflow: 'hidden', borderRadius: 'var(--radius-xl)', height: 520 }}
-            >
+            <div className="card animate-fadeIn delay-2 map-container-card">
               <MapContainer
                 center={mapCenter}
                 zoom={DEFAULT_ZOOM}
@@ -306,7 +303,7 @@ const Hospitals = () => {
             </div>
 
             {/* ── Hospital Card List ── */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem', maxHeight: 520, overflowY: 'auto', paddingRight: 2 }}>
+            <div className="hospital-list-container">
               {loading ? (
                 <LoadingSpinner text="Finding hospitals…" />
               ) : hospitals.length === 0 ? (
