@@ -19,25 +19,44 @@ const OfflineBanner = () => {
       setVisible(true);
       setSyncStatus(null);
     } else if (visible) {
-      // We just came back online — attempt sync if patient
-      if (isAuthenticated && user?.role === 'patient') {
-        setSyncStatus('syncing');
-        syncToServer()
-          .then(({ synced }) => {
-            setSyncStatus(synced > 0 ? 'synced' : 'ok');
-          })
-          .catch(() => setSyncStatus('error'))
-          .finally(() => {
-            setTimeout(() => {
-              setVisible(false);
-              setSyncStatus(null);
-            }, 3000);
-          });
-      } else {
-        setTimeout(() => setVisible(false), 2500);
-      }
+      // Transitioned from offline to online — attempt sync
+      triggerSync();
     }
   }, [isOnline, visible]);
+
+  // NEW: Check for unsynced data on mount if already online
+  useEffect(() => {
+    if (isOnline && isAuthenticated && user?.role === 'patient') {
+      triggerSync();
+    }
+  }, []); // Run once on mount
+
+  const triggerSync = () => {
+    if (!isAuthenticated || user?.role !== 'patient') return;
+
+    setSyncStatus('syncing');
+    setVisible(true); // Make visible so user sees the "syncing" status
+    
+    syncToServer()
+      .then(({ synced }) => {
+        if (synced > 0) {
+          setSyncStatus('synced');
+        } else {
+          // If 0 synced, it means we were already up to date
+          setSyncStatus('ok');
+          // Hide immediately if it was just a startup check with no data
+          if (!visible) setVisible(false); 
+        }
+      })
+      .catch(() => setSyncStatus('error'))
+      .finally(() => {
+        // Auto-hide the banner after a delay
+        setTimeout(() => {
+          setVisible(false);
+          setSyncStatus(null);
+        }, 3000);
+      });
+  };
 
   if (!visible) return null;
 
